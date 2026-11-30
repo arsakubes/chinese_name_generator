@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chinese Name Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@500;700&display=swap">
+<style>
+/* VOICE: playful classroom moment, same world as the teal "Wonders of China" deck
+   IDEA: a Chinese name seal (印章) – your name gets stamped in red
+   PICTURE: a big red seal with the name in brush characters, beside the meaning card
+   COLOUR and TYPE: teal ground, cream clouds, seal red, gold; Fredoka + Nunito, Ma Shan Zheng brush for the name
+   LAYOUT: title + input across the top, seal left and meaning card right, stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#1f7a92,#0f3f4f);--bg2:light-dark(#2795a8,#16586b);--ink:#2b1416;--paper:#fffdf8;--red:#c0392b;--dred:#8e1b1b;--gold:#f2c14e;--cream:#f7e6bc;--muted:#6b5154}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(135deg,var(--bg),var(--bg2));color:#fff;font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{position:relative;padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.cloud{position:absolute;width:clamp(110px,14vw,190px);pointer-events:none;opacity:.95}
+.c1{top:14px;right:3vw}.c2{bottom:-10px;left:1vw;transform:scaleX(-1)}
+h1{font:700 clamp(32px,4.6vw,52px)/1.05 Fredoka,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 22px;color:#e6f4f6;max-width:60ch}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:center;max-width:720px}
+input{flex:1 1 260px;font:700 22px Nunito,sans-serif;padding:14px 18px;border-radius:16px;border:3px solid transparent;background:var(--paper);color:var(--ink);min-height:56px}
+input:focus{outline:none;border-color:var(--gold)}
+button{font:700 18px Fredoka,sans-serif;min-height:56px;padding:0 22px;border-radius:16px;border:0;cursor:pointer;color:var(--ink);background:var(--gold);box-shadow:0 4px 0 #b98a1e}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #b98a1e}
+button.ghost{background:var(--paper);box-shadow:0 4px 0 #c9bfa8}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);margin-top:clamp(24px,3vw,40px);align-items:center}
+.sealwrap{display:flex;justify-content:center}
+.seal{position:relative;background:var(--red);border-radius:18px;padding:clamp(18px,2.4vw,28px) clamp(16px,2vw,24px);box-shadow:0 10px 0 var(--dred),0 18px 34px rgba(0,0,0,.25);border:6px solid var(--red);outline:4px solid var(--cream);outline-offset:-14px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:180px}
+.seal[data-n='4'] span{font-size:clamp(64px,8vw,104px)}
+.seal span{font:clamp(84px,11vw,140px)/1.05 "Ma Shan Zheng","Noto Sans SC",serif;color:var(--cream)}
+.seal.pop{animation:stamp .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes stamp{from{transform:scale(1.35) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.card{background:var(--paper);color:var(--ink);border-radius:22px;padding:clamp(20px,2.6vw,32px);box-shadow:0 10px 30px rgba(0,0,0,.18);transform:rotate(-.6deg)}
+.for{font-size:15px;color:var(--muted);margin:0}
+.py{font:700 clamp(30px,3.6vw,44px)/1.1 Fredoka,sans-serif;color:var(--red);margin:0 0 4px}
+.lbl{margin:12px 0 2px;font-size:13px;font-weight:800;color:var(--muted)}
+.for{font-size:17px;font-weight:800;color:var(--ink)}
+.mean{margin:0 0 6px;font-size:19px;line-height:1.45}.mean b{font-family:Fredoka,sans-serif;font-weight:700;font-size:22px}
+.chars{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.chars li{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;gap:14px;padding:10px 12px;border-radius:14px;background:#f6efe2}
+.chars b{font:700 40px/1 "Noto Sans SC",sans-serif;color:var(--ink);text-align:center}
+.chars small{display:block;font-weight:800;color:var(--red);font-size:15px}
+.chars em{font-style:normal;font-size:16px}
+.say{margin:16px 0 0;padding:12px 16px;border-radius:14px;background:var(--gold);font-size:17px}
+.say b{font-family:"Noto Sans SC",sans-serif}
+.hint{margin:18px 0 0;font-size:14px;color:#d8eef2}
+@media(max-width:700px){.stage{grid-template-columns:minmax(0,1fr)}.card{transform:none}.c2{display:none}}
+@media(prefers-reduced-motion:reduce){.seal.pop{animation:none}}
+</style>
+</head>
+<body>
+<main class="band">
+  <svg class="cloud c1" viewBox="0 0 600 320" aria-hidden="true"><path d="M60 260C10 260 10 190 60 185 50 120 140 100 170 150 190 70 320 60 340 140 380 90 470 110 460 180 530 170 570 250 510 265Z" fill="#f7e6bc" stroke="#e0be78" stroke-width="8"/><path d="M250 200c0-40 50-40 50-10 0 20-25 22-30 8M130 215c0-25 35-27 35-7 0 14-17 15-20 5M390 215c0-30 40-30 40-5 0 16-20 17-23 5" fill="none" stroke="#e0be78" stroke-width="8" stroke-linecap="round"/></svg>
+  <h1>What’s your Chinese name?</h1>
+  <p class="sub">Type your name in English, Russian or Kazakh letters. You get a Chinese name that sounds like yours, and the meaning of every character.</p>
+  <form id="f" autocomplete="off">
+    <label for="name" class="sr" style="position:absolute;left:-9999px">Your name</label>
+    <input id="name" placeholder="e.g. Arsen, Айгерим, Dana" maxlength="40">
+    <button type="submit">Stamp my name</button>
+  </form>
+
+  <section class="stage" aria-live="polite">
+    <div class="sealwrap"><div class="seal" id="seal"></div></div>
+    <div class="card">
+      <p class="for" id="for"></p>
+      <p class="lbl">Spelling</p>
+      <p class="py" id="py"></p>
+      <p class="lbl">Meaning</p>
+      <p class="mean" id="mean"></p>
+      <p class="lbl">Character by character</p>
+      <ul class="chars" id="chars"></ul>
+      <p class="say" id="say"></p>
+    </div>
+  </section>
+  <p class="hint">Just for fun: for a real Chinese name, ask a Chinese speaker or teacher to check it.</p>
+  <svg class="cloud c2" viewBox="0 0 600 320" aria-hidden="true"><path d="M60 260C10 260 10 190 60 185 50 120 140 100 170 150 190 70 320 60 340 140 380 90 470 110 460 180 530 170 570 250 510 265Z" fill="#f7e6bc" stroke="#e0be78" stroke-width="8"/></svg>
+</main>
+<script>
+{
+const TAB = {"a": ["阿", "ā", "a friendly name prefix", "", ""], "ba": ["巴", "bā", "hope", "", ""], "da": ["达", "dá", "success", "successful", "achievement"], "ga": ["嘉", "jiā", "excellence", "excellent", "goodness"], "ka": ["凯", "kǎi", "victory", "victorious", "triumph"], "la": ["拉", "lā", "to pull", "", ""], "ma": ["玛", "mǎ", "agate", "precious", "value"], "na": ["娜", "nà", "grace", "graceful", "elegance"], "ra": ["拉", "lā", "to pull", "", ""], "sa": ["萨", "sà", "used in names", "", ""], "ta": ["塔", "tǎ", "tower", "towering", "strength"], "za": ["扎", "zā", "to tie", "", ""], "zha": ["扎", "zhā", "to tie", "", ""], "ya": ["雅", "yǎ", "elegance", "elegant", "refinement"], "ha": ["华", "huá", "splendour", "splendid", "brilliance"], "fa": ["法", "fǎ", "principle", "principled", "fairness"], "pa": ["帕", "pà", "scarf", "", ""], "va": ["瓦", "wǎ", "tile", "", ""], "sha": ["莎", "shā", "sedge grass", "", ""], "cha": ["茶", "chá", "tea", "", ""], "ja": ["佳", "jiā", "excellence", "excellent", "goodness"], "e": ["叶", "yè", "leaf", "green", "life"], "be": ["贝", "bèi", "treasure", "precious", "value"], "de": ["德", "dé", "virtue", "virtuous", "goodness"], "ge": ["格", "gé", "character", "principled", "integrity"], "ke": ["可", "kě", "charm", "lovable", "charm"], "le": ["乐", "lè", "joy", "joyful", "happiness"], "me": ["梅", "méi", "plum blossom", "blossoming", "resilience"], "ne": ["妮", "nī", "girl", "lovely", "sweetness"], "re": ["瑞", "ruì", "good fortune", "auspicious", "luck"], "se": ["赛", "sài", "contest", "", ""], "te": ["特", "tè", "uniqueness", "special", "uniqueness"], "ze": ["泽", "zé", "grace", "gracious", "kindness"], "zhe": ["哲", "zhé", "wisdom", "wise", "insight"], "ye": ["叶", "yè", "leaf", "green", "life"], "he": ["赫", "hè", "glory", "glorious", "honour"], "fe": ["菲", "fēi", "fragrance", "fragrant", "beauty"], "pe": ["佩", "pèi", "admiration", "admired", "respect"], "ve": ["维", "wéi", "to keep", "", ""], "she": ["舍", "shè", "house", "", ""], "che": ["澈", "chè", "clarity", "clear", "purity"], "je": ["杰", "jié", "hero", "outstanding", "talent"], "i": ["伊", "yī", "that one", "", ""], "bi": ["碧", "bì", "jade", "jade-green", "purity"], "di": ["迪", "dí", "guidance", "inspiring", "wisdom"], "gi": ["吉", "jí", "luck", "lucky", "good fortune"], "ki": ["琪", "qí", "fine jade", "precious", "beauty"], "li": ["丽", "lì", "beauty", "beautiful", "charm"], "mi": ["美", "měi", "beauty", "beautiful", "beauty"], "ni": ["妮", "nī", "girl", "lovely", "sweetness"], "ri": ["瑞", "ruì", "good fortune", "auspicious", "luck"], "si": ["思", "sī", "thought", "thoughtful", "wisdom"], "ti": ["蒂", "dì", "flower stem", "", ""], "zi": ["姿", "zī", "poise", "poised", "elegance"], "zhi": ["志", "zhì", "ambition", "ambitious", "determination"], "yi": ["怡", "yí", "joy", "joyful", "happiness"], "hi": ["希", "xī", "hope", "hopeful", "optimism"], "fi": ["菲", "fēi", "fragrance", "fragrant", "beauty"], "pi": ["丕", "pī", "greatness", "great", "strength"], "vi": ["薇", "wēi", "rose", "blooming", "beauty"], "shi": ["诗", "shī", "poem", "poetic", "creativity"], "chi": ["奇", "qí", "wonder", "wonderful", "uniqueness"], "ji": ["吉", "jí", "luck", "lucky", "good fortune"], "o": ["奥", "ào", "depth", "profound", "wisdom"], "bo": ["博", "bó", "knowledge", "learned", "wisdom"], "do": ["朵", "duǒ", "blossom", "blooming", "beauty"], "go": ["戈", "gē", "ancient spear", "", ""], "ko": ["可", "kě", "charm", "lovable", "charm"], "lo": ["洛", "luò", "Luo river", "", ""], "mo": ["墨", "mò", "ink", "scholarly", "learning"], "no": ["诺", "nuò", "promise", "faithful", "trust"], "ro": ["罗", "luó", "net", "", ""], "so": ["索", "suǒ", "to search", "", ""], "to": ["托", "tuō", "to support", "", ""], "zo": ["佐", "zuǒ", "help", "helpful", "kindness"], "zho": ["卓", "zhuó", "excellence", "outstanding", "talent"], "yo": ["约", "yuē", "agreement", "", ""], "ho": ["霍", "huò", "quick", "", ""], "fo": ["福", "fú", "fortune", "blessed", "happiness"], "po": ["波", "bō", "wave", "flowing", "energy"], "vo": ["沃", "wò", "fertile land", "fertile", "abundance"], "sho": ["硕", "shuò", "greatness", "great", "achievement"], "cho": ["乔", "qiáo", "height", "tall", "ambition"], "jo": ["乔", "qiáo", "height", "tall", "ambition"], "u": ["吾", "wú", "I, my", "", ""], "bu": ["布", "bù", "cloth", "", ""], "du": ["杜", "dù", "pear tree", "", ""], "gu": ["古", "gǔ", "antiquity", "timeless", "heritage"], "ku": ["库", "kù", "storehouse", "", ""], "lu": ["露", "lù", "dew", "dewy", "freshness"], "mu": ["穆", "mù", "harmony", "harmonious", "peace"], "nu": ["努", "nǔ", "effort", "hard-working", "determination"], "ru": ["如", "rú", "like", "", ""], "su": ["苏", "sū", "revival", "reviving", "renewal"], "tu": ["图", "tú", "plan", "visionary", "ambition"], "zu": ["祖", "zǔ", "ancestor", "", ""], "zhu": ["珠", "zhū", "pearl", "precious", "value"], "yu": ["玉", "yù", "jade", "jade-like", "purity"], "hu": ["虎", "hǔ", "tiger", "brave", "courage"], "fu": ["福", "fú", "fortune", "blessed", "happiness"], "pu": ["普", "pǔ", "universal", "", ""], "vu": ["武", "wǔ", "strength", "strong", "courage"], "shu": ["舒", "shū", "ease", "relaxed", "calm"], "chu": ["楚", "chǔ", "clarity", "clear", "purity"], "ju": ["菊", "jú", "chrysanthemum", "blooming", "longevity"], "an": ["安", "ān", "peace", "peaceful", "calm"], "ban": ["班", "bān", "class", "", ""], "dan": ["丹", "dān", "crimson", "crimson", "sincerity"], "gan": ["甘", "gān", "sweetness", "sweet", "kindness"], "kan": ["康", "kāng", "health", "healthy", "vitality"], "lan": ["兰", "lán", "orchid", "orchid-like", "elegance"], "man": ["曼", "màn", "grace", "graceful", "beauty"], "nan": ["南", "nán", "south", "southern", "warmth"], "ran": ["然", "rán", "so, natural", "", ""], "san": ["桑", "sāng", "mulberry", "", ""], "tan": ["坦", "tǎn", "openness", "open-hearted", "honesty"], "zan": ["赞", "zàn", "praise", "praised", "admiration"], "zhan": ["展", "zhǎn", "progress", "rising", "growth"], "yan": ["燕", "yàn", "swallow", "free", "freedom"], "han": ["汉", "hàn", "Chinese", "", ""], "fan": ["帆", "fān", "sail", "sailing", "adventure"], "pan": ["盼", "pàn", "hope", "hopeful", "optimism"], "van": ["万", "wàn", "ten thousand", "", ""], "shan": ["山", "shān", "mountain", "steady", "stability"], "chan": ["婵", "chán", "grace", "graceful", "beauty"], "jan": ["坚", "jiān", "strength", "steadfast", "determination"], "en": ["恩", "ēn", "kindness", "kind", "gratitude"], "ben": ["本", "běn", "root", "", ""], "den": ["登", "dēng", "ascent", "rising", "ambition"], "gen": ["根", "gēn", "root", "rooted", "stability"], "ken": ["肯", "kěn", "willing", "", ""], "len": ["伦", "lún", "order", "", ""], "men": ["门", "mén", "door", "", ""], "nen": ["能", "néng", "ability", "capable", "talent"], "ren": ["仁", "rén", "kindness", "kind-hearted", "compassion"], "sen": ["森", "sēn", "forest", "lush", "growth"], "ten": ["腾", "téng", "flight", "soaring", "ambition"], "zen": ["增", "zēng", "to grow", "", ""], "zhen": ["真", "zhēn", "truth", "true", "honesty"], "yen": ["延", "yán", "to extend", "", ""], "hen": ["恒", "héng", "constancy", "steadfast", "persistence"], "fen": ["芬", "fēn", "fragrance", "fragrant", "beauty"], "pen": ["鹏", "péng", "great bird", "soaring", "ambition"], "ven": ["文", "wén", "culture", "cultured", "learning"], "shen": ["申", "shēn", "to express", "", ""], "chen": ["晨", "chén", "morning", "fresh", "new beginnings"], "jen": ["珍", "zhēn", "treasure", "treasured", "value"], "in": ["茵", "yīn", "meadow", "green", "life"], "bin": ["彬", "bīn", "refinement", "refined", "elegance"], "din": ["丁", "dīng", "strong", "", ""], "gin": ["金", "jīn", "gold", "golden", "wealth"], "kin": ["琴", "qín", "zither", "musical", "harmony"], "lin": ["林", "lín", "forest", "lush", "growth"], "min": ["敏", "mǐn", "wit", "quick-witted", "intelligence"], "nin": ["宁", "níng", "calm", "calm", "peace"], "rin": ["林", "lín", "forest", "lush", "growth"], "sin": ["欣", "xīn", "joy", "joyful", "happiness"], "tin": ["婷", "tíng", "grace", "graceful", "elegance"], "zin": ["津", "jīn", "ford", "", ""], "zhin": ["金", "jīn", "gold", "golden", "wealth"], "yin": ["银", "yín", "silver", "silver", "purity"], "hin": ["欣", "xīn", "joy", "joyful", "happiness"], "fin": ["芬", "fēn", "fragrance", "fragrant", "beauty"], "pin": ["平", "píng", "peace", "peaceful", "balance"], "vin": ["文", "wén", "culture", "cultured", "learning"], "shin": ["新", "xīn", "newness", "new", "fresh starts"], "chin": ["钦", "qīn", "admiration", "admired", "respect"], "jin": ["金", "jīn", "gold", "golden", "wealth"], "on": ["昂", "áng", "pride", "proud", "confidence"], "bon": ["邦", "bāng", "nation", "", ""], "don": ["东", "dōng", "east", "eastern", "sunrise"], "gon": ["功", "gōng", "merit", "accomplished", "success"], "kon": ["空", "kōng", "sky", "open", "freedom"], "lon": ["龙", "lóng", "dragon", "mighty", "power"], "mon": ["梦", "mèng", "dream", "dreamy", "imagination"], "non": ["农", "nóng", "farming", "", ""], "ron": ["荣", "róng", "glory", "glorious", "honour"], "son": ["松", "sōng", "pine", "evergreen", "endurance"], "ton": ["通", "tōng", "to connect", "", ""], "zon": ["宗", "zōng", "ancestor", "", ""], "zhon": ["中", "zhōng", "centre", "central", "balance"], "yon": ["永", "yǒng", "eternity", "eternal", "longevity"], "hon": ["洪", "hóng", "vastness", "vast", "greatness"], "fon": ["丰", "fēng", "abundance", "abundant", "wealth"], "pon": ["鹏", "péng", "great bird", "soaring", "ambition"], "von": ["文", "wén", "culture", "cultured", "learning"], "shon": ["松", "sōng", "pine", "evergreen", "endurance"], "chon": ["琼", "qióng", "fine jade", "precious", "beauty"], "jon": ["琼", "qióng", "fine jade", "precious", "beauty"], "un": ["温", "wēn", "warmth", "warm", "kindness"], "bun": ["本", "běn", "root", "", ""], "dun": ["敦", "dūn", "honesty", "honest", "sincerity"], "gun": ["贡", "gòng", "tribute", "", ""], "kun": ["坤", "kūn", "earth", "grounded", "stability"], "lun": ["伦", "lún", "order", "", ""], "mun": ["梦", "mèng", "dream", "dreamy", "imagination"], "nun": ["农", "nóng", "farming", "", ""], "run": ["润", "rùn", "moisture", "smooth", "prosperity"], "sun": ["孙", "sūn", "grandchild", "", ""], "tun": ["通", "tōng", "to connect", "", ""], "zun": ["尊", "zūn", "respect", "honoured", "dignity"], "zhun": ["俊", "jùn", "talent", "handsome", "brilliance"], "yun": ["云", "yún", "cloud", "floating", "freedom"], "hun": ["洪", "hóng", "vastness", "vast", "greatness"], "fun": ["丰", "fēng", "abundance", "abundant", "wealth"], "pun": ["鹏", "péng", "great bird", "soaring", "ambition"], "vun": ["文", "wén", "culture", "cultured", "learning"], "shun": ["顺", "shùn", "smoothness", "smooth", "good luck"], "chun": ["春", "chūn", "spring", "spring", "renewal"], "jun": ["俊", "jùn", "talent", "handsome", "brilliance"], "ai": ["爱", "ài", "love", "loving", "affection"], "kai": ["凯", "kǎi", "victory", "victorious", "triumph"], "dai": ["黛", "dài", "indigo", "indigo", "beauty"], "mai": ["迈", "mài", "stride", "striding", "progress"], "tai": ["泰", "tài", "peace", "peaceful", "stability"], "lai": ["莱", "lái", "a wild plant", "", ""], "bai": ["白", "bái", "whiteness", "pure", "purity"], "sai": ["赛", "sài", "contest", "", ""], "hai": ["海", "hǎi", "sea", "boundless", "openness"], "-r": ["尔", "ěr", "so, thus", "", ""], "-l": ["尔", "ěr", "so, thus", "", ""], "-s": ["思", "sī", "thought", "thoughtful", "wisdom"], "-k": ["克", "kè", "to overcome", "", ""], "-t": ["特", "tè", "uniqueness", "special", "uniqueness"], "-d": ["德", "dé", "virtue", "virtuous", "goodness"], "-m": ["姆", "mǔ", "nanny", "", ""], "-b": ["布", "bù", "cloth", "", ""], "-g": ["格", "gé", "character", "principled", "integrity"], "-p": ["普", "pǔ", "universal", "", ""], "-f": ["夫", "fū", "man", "", ""], "-v": ["夫", "fū", "man", "", ""], "-z": ["兹", "zī", "this", "", ""], "-h": ["赫", "hè", "glory", "glorious", "honour"], "-sh": ["诗", "shī", "poem", "poetic", "creativity"], "-ch": ["奇", "qí", "wonder", "wonderful", "uniqueness"], "-zh": ["日", "rì", "sun", "", ""], "-j": ["吉", "jí", "luck", "lucky", "good fortune"], "-n": ["恩", "ēn", "kindness", "kind", "gratitude"], "-y": ["伊", "yī", "that one", "", ""]};
+const LAT = {'а':'a','ә':'a','б':'b','в':'v','г':'g','ғ':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','і':'i','й':'y','к':'k','қ':'k','л':'l','м':'m','н':'n','ң':'n','о':'o','ө':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ұ':'u','ү':'u','ф':'f','х':'h','һ':'h','ц':'ts','ч':'ch','ш':'sh','щ':'sh','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'};
+const latin = s => [...s.toLowerCase()].map(c => LAT[c] ?? c).join('');
+const V = new Set(['a','e','i','o','u']);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function units(word) {
+  const w = latin(word).replace(/[^a-z]/g, '').replace(/kh/g, 'h').replace(/ts/g, 'z').replace(/x/g, 'ks').replace(/[cq]/g, 'k').replace(/w/g, 'v');
+  const u = [];
+  for (let i = 0; i < w.length;) {
+    const two = w.slice(i, i + 2);
+    if (['zh', 'sh', 'ch'].includes(two)) { u.push(two); i += 2; } else { u.push(w[i]); i++; }
+  }
+  return u.map((c, i) => c === 'y' && !V.has(u[i + 1]) ? 'i' : c).filter((c, i, a) => !(c === a[i - 1] && !V.has(c)));
+}
+function syllables(word) {
+  const u = units(word), out = [];
+  const coda = (key, i) => {
+    if (u[i] === 'i' && TAB[key + 'i'] && !V.has(u[i + 1])) return [key + 'i', i + 1];
+    if ((u[i] === 'n' || u[i] === 'm') && !V.has(u[i + 1])) return [key + 'n', i + 1];
+    // a name that starts with "Ar…" / "Al…" + consonant sounds like "An…" (Arsen → 安森)
+    if (!out.length && key === 'a' && (u[i] === 'r' || u[i] === 'l') && u[i + 1] && !V.has(u[i + 1])) return ['an', i + 1];
+    return [key, i];
+  };
+  for (let i = 0; i < u.length;) {
+    const c = u[i];
+    if (!V.has(c)) {
+      if (V.has(u[i + 1])) { const r = coda(c + u[i + 1], i + 2); out.push(r[0]); i = r[1]; }
+      else {
+        const last = i === u.length - 1;
+        if (c === 'r' || c === 'l') { i++; continue; } // r/l with no vowel is dropped (Timur → 蒂穆)
+        if (!(c === 'g' && u[i - 1] === 'n')) out.push('-' + c);
+        i++;
+      }
+      continue;
+    }
+    const r = coda((c === 'a' && out.length) ? 'ya' : c, i + 1); out.push(r[0]); i = r[1];
+  }
+  return out;
+}
+const pick = k => TAB[k] || TAB[k.replace(/n$/, '')] || TAB[k.replace(/^[^aeiou]+/, '')] || TAB[k.slice(-1)] || null;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+function meaning(chars, word) {
+  const han = chars.map(c => c[0]).join('');
+  const good = chars.filter(c => c[3]);
+  const syms = [...new Set(good.map(c => c[4]))];
+  let text;
+  if (!good.length) text = 'The name ' + han + ' is chosen for its sound – it sounds just like ' + word + '.';
+  else if (good.length === 1) text = 'The name ' + han + ' sounds like ' + word + ' and carries the meaning “' + good[0][2] + '”, symbolizing ' + syms[0] + '.';
+  else {
+    const phrase = list(good.slice(0, -1).map(c => c[3])).replace(' and ', ', ') + ' ' + good[good.length - 1][2];
+    text = 'The name ' + han + ' means “' + phrase + '”, symbolizing ' + list(syms) + '.';
+  }
+  if (good.length && good.length < chars.length) text += ' The other characters are there for the sound.';
+  return text;
+}
+function make(raw) {
+  const name = raw.trim() || 'Arsen';
+  const word = name.split(/\s+/)[0];
+  let keys = syllables(word);
+  while (keys.length > 3) { // keep names short: drop extra consonant-only syllables first
+    const k = keys.map((x, j) => [x, j]).reverse().find(([x]) => x[0] === '-' && !(TAB[x] && TAB[x][3]));
+    if (!k) break; keys.splice(k[1], 1);
+  }
+  let chars = keys.map(pick).filter(Boolean).slice(0, 3);
+  if (!chars.length) chars = [TAB.an];
+  const spelling = chars.map(c => cap(c[1])).join(' ');
+  const joined = cap(chars.map((c, i) => (i && /^[aāáǎàeēéěèoōóǒò]/.test(c[1]) ? '’' : '') + c[1]).join(''));
+  const seal = $('seal');
+  seal.innerHTML = chars.map(c => '<span>' + c[0] + '</span>').join('');
+  seal.dataset.n = chars.length;
+  seal.classList.remove('pop'); void seal.offsetWidth; seal.classList.add('pop');
+  $('for').textContent = 'Characters for ' + word;
+  $('py').textContent = spelling;
+  $('mean').textContent = meaning(chars, word);
+  $('chars').innerHTML = chars.map(c => '<li><b>' + c[0] + '</b><div><small>' + esc(c[1]) + '</small><em>' + (c[3] ? esc(c[2]) : 'used for its sound (' + esc(c[2]) + ')') + '</em></div></li>').join('');
+  $('say').innerHTML = 'Say it: <b>我叫' + chars.map(c => c[0]).join('') + '。</b> Wǒ jiào ' + esc(joined) + '. – My name is ' + esc(joined) + '.';
+}
+$('f').addEventListener('submit', e => { e.preventDefault(); make($('name').value); });
+make('Arsen');
+}
+</script>
+</body>
+</html>
